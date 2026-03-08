@@ -634,8 +634,14 @@ fn match_command<'a>((cmd, args): (&'a Path, &'a [String])) -> impl Fn(&Command)
     move |(cmdpat, argpat)| {
         cmdpat.matches_path_with(cmd, opts)
             && match argpat {
-                Args::Prefix(vec) => args.starts_with(vec),
-                Args::Exact(vec) => args == vec.as_ref(),
+                Args::Prefix(vec) => {
+                    args.len() >= vec.len()
+                        && args.iter().zip(vec.iter()).all(|(a, b)| a.as_str() == b)
+                }
+                Args::Exact(vec) => {
+                    args.len() == vec.len()
+                        && args.iter().zip(vec.iter()).all(|(a, b)| a.as_str() == b)
+                }
             }
     }
 }
